@@ -31,6 +31,6 @@ public class ASTindex_interleave_clause extends SimpleNode {
 
   @Override
   public String toString() {
-    return "INTERLEAVE IN " + AstTreeUtils.tokensToString((ASTinterleave_in) children[0]);
+    return "INTERLEAVE IN " + AstTreeUtils.tokensToString((ASTinterleave_in) children[0], false);
   }
 }

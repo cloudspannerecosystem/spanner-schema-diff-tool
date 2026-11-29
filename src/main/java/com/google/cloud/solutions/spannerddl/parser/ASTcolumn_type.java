@@ -17,6 +17,9 @@
 package com.google.cloud.solutions.spannerddl.parser;
 
 import com.google.cloud.solutions.spannerddl.diff.AstTreeUtils;
+import com.google.common.base.Joiner;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** Abstract Syntax Tree parser object for "column_type" token */
@@ -68,7 +71,16 @@ public class ASTcolumn_type extends SimpleNode {
         return AstTreeUtils.tokensToString(this).toUpperCase(Locale.ROOT);
       case "STRUCT":
         if (jjtGetNumChildren() > 0) {
-          return AstTreeUtils.tokensToString(this);
+          ASTstruct_fields fields = AstTreeUtils.getChildByType(this, ASTstruct_fields.class);
+          List<String> renderedFields = new ArrayList<>();
+          for (ASTstruct_field field :
+              AstTreeUtils.getChildrenAssertType(fields, ASTstruct_field.class)) {
+            ASTname fieldName = AstTreeUtils.getOptionalChildByType(field, ASTname.class);
+            ASTcolumn_type fieldType = AstTreeUtils.getChildByType(field, ASTcolumn_type.class);
+            renderedFields.add(
+                fieldName != null ? fieldName + " " + fieldType : fieldType.toString());
+          }
+          return "STRUCT < " + Joiner.on(", ").join(renderedFields) + " >";
         } else {
           return "STRUCT <>";
         }

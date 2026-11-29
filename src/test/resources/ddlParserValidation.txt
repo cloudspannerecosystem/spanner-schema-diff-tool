@@ -216,4 +216,39 @@ CREATE TABLE test1 ( keycol INT64 NOT NULL PRIMARY KEY, value INT64 )
 
 CREATE TABLE test1 ( keycol INT64, value INT64 )
 
+== Test 24 create table named graph with reserved word identifiers
+
+CREATE TABLE graph (
+  intcol INT64,
+  graph TIMESTAMP,
+  structcol STRUCT < graph INT64, col2 INT64 >,
+  CONSTRAINT graph CHECK (intcol > 0)
+) PRIMARY KEY (intcol ASC),
+ROW DELETION POLICY (OLDER_THAN ( graph, INTERVAL 10 DAY ))
+
+== Test 25 create table interleaved in table named graph
+
+CREATE TABLE child (
+  intcol INT64,
+  childcol INT64,
+  CONSTRAINT graph FOREIGN KEY ( intcol ) REFERENCES graph ( intcol ) ON DELETE NO ACTION
+) PRIMARY KEY (intcol ASC, childcol ASC),
+INTERLEAVE IN PARENT graph ON DELETE CASCADE
+
+== Test 26 create index on table named graph interleaved in graph
+
+CREATE INDEX idx ON graph ( intcol ASC ) , INTERLEAVE IN graph
+
+== Test 27 create search index on table named graph interleaved in graph
+
+CREATE SEARCH INDEX search_idx ON graph ( tok ) , INTERLEAVE IN graph
+
+== Test 28 alter table named graph
+
+ALTER TABLE graph ADD ROW DELETION POLICY (OLDER_THAN ( graph, INTERVAL 1 DAY ))
+
+== Test 29 alter database named graph
+
+ALTER DATABASE graph SET OPTIONS (opt1=TRUE)
+
 ==

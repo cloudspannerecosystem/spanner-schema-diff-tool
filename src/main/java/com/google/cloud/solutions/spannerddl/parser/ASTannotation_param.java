@@ -29,13 +29,13 @@ public class ASTannotation_param extends SimpleNode {
 
   public String getKey() {
     ASTparam_key key = AstTreeUtils.getChildByType(this, ASTparam_key.class);
-    return AstTreeUtils.tokensToString(key);
+    return AstTreeUtils.tokensToString(key, false);
   }
 
   public String getValue() {
     ASTparam_val val = AstTreeUtils.getOptionalChildByType(this, ASTparam_val.class);
     if (val != null) {
-      return AstTreeUtils.tokensToString(val);
+      return AstTreeUtils.tokensToString(val, false);
     } else {
       return null;
     }

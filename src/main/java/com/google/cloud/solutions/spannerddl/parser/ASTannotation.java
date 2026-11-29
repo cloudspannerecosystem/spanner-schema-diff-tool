@@ -55,7 +55,7 @@ public class ASTannotation extends SimpleNode {
   }
 
   public String getName() {
-    return AstTreeUtils.tokensToString(getChildByType(children, ASTname.class));
+    return AstTreeUtils.tokensToString(getChildByType(children, ASTname.class), false);
   }
 
   public List<ASTannotation_param> getParams() {

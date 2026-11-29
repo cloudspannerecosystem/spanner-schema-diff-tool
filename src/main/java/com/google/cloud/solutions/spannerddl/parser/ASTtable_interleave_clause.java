@@ -36,7 +36,7 @@ public class ASTtable_interleave_clause extends SimpleNode {
 
   public String getInterleaveTableName() {
     return AstTreeUtils.tokensToString(
-        AstTreeUtils.getChildByType(children, ASTinterleave_in.class));
+        AstTreeUtils.getChildByType(children, ASTinterleave_in.class), false);
   }
 
   public boolean isParentInterleave() {

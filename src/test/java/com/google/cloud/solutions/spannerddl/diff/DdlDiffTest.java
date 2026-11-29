@@ -786,4 +786,29 @@ public class DdlDiffTest {
   public void ignoreProtoBundles_ignoresWhenFlagIsSet() throws DdlDiffException {
     assertThat(getDiff("", "CREATE PROTO BUNDLE (a,b,c)", false, true)).isEmpty();
   }
+
+  @Test
+  public void preserveCaseForPseudoReservedLowercaseTableName() throws DdlDiffException {
+    String originalDdl =
+        "CREATE TABLE graph (col1 INT64, graph TIMESTAMP) PRIMARY KEY (col1);\n"
+            + "CREATE TABLE child (col1 INT64, col2 INT64) PRIMARY KEY (col1, col2), "
+            + "INTERLEAVE IN graph;\n"
+            + "ALTER TABLE graph ADD ROW DELETION POLICY (OLDER_THAN(graph, INTERVAL 5 DAY));\n"
+            + "ALTER DATABASE graph SET OPTIONS (opt1='old');";
+    String newDdl =
+        "CREATE TABLE graph (col1 INT64, graph TIMESTAMP) PRIMARY KEY (col1), "
+            + "ROW DELETION POLICY (OLDER_THAN(graph, INTERVAL 5 DAY));\n"
+            + "CREATE TABLE child (col1 INT64, col2 INT64) PRIMARY KEY (col1, col2), "
+            + "INTERLEAVE IN PARENT graph;\n"
+            + "CREATE INDEX idx_graph ON graph (col1), INTERLEAVE IN graph;\n"
+            + "ALTER TABLE graph ADD CONSTRAINT graph CHECK (col1 > 0);\n"
+            + "ALTER DATABASE graph SET OPTIONS (opt1='new');";
+
+    assertThat(getDiff(originalDdl, newDdl, false))
+        .containsExactly(
+            "ALTER DATABASE graph SET OPTIONS (opt1='new')",
+            "ALTER TABLE child SET INTERLEAVE IN PARENT graph",
+            "CREATE INDEX idx_graph ON graph ( col1 ) , INTERLEAVE IN graph",
+            "ALTER TABLE graph ADD CONSTRAINT graph CHECK (col1 > 0)");
+  }
 }

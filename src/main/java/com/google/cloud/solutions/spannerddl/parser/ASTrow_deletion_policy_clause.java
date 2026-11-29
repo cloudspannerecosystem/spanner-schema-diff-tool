@@ -34,7 +34,19 @@ public class ASTrow_deletion_policy_clause extends SimpleNode {
   public String toString() {
     ASTrow_deletion_policy_expression expression =
         AstTreeUtils.getChildByType(children, ASTrow_deletion_policy_expression.class);
-    return "ROW DELETION POLICY (" + AstTreeUtils.tokensToString(expression) + ")";
+    ASTrow_deletion_policy_function function =
+        AstTreeUtils.getChildByType(expression, ASTrow_deletion_policy_function.class);
+    ASTrow_deletion_policy_column column =
+        AstTreeUtils.getChildByType(expression, ASTrow_deletion_policy_column.class);
+    ASTinterval_expression interval =
+        AstTreeUtils.getChildByType(expression, ASTinterval_expression.class);
+    return "ROW DELETION POLICY ("
+        + AstTreeUtils.tokensToString(function, false)
+        + " ( "
+        + AstTreeUtils.tokensToString(column, false)
+        + ", "
+        + AstTreeUtils.tokensToString(interval, true)
+        + " ))";
   }
 
   @Override

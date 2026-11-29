@@ -125,4 +125,31 @@ public class DdlDiffValidationTest {
       throw new RuntimeException(e);
     }
   }
+
+  @Test
+  public void validateIndex_pseudoReservedLowercaseTableName() throws DdlDiffException {
+    String ddl =
+        "CREATE TABLE graph ( col1 INT64, col2 STRING(100) ) PRIMARY KEY (col1); "
+            + "CREATE INDEX myindex ON graph (col1);";
+    DdlDiff.validateDdl(ddl, ImmutableMap.of(DdlDiff.IGNORE_PROTO_BUNDLES_OPT, false));
+  }
+
+  @Test
+  public void validateForeignKey_pseudoReservedLowercaseTableNameViaAlter()
+      throws DdlDiffException {
+    String ddl =
+        "CREATE TABLE othertable ( othercol INT64 ) PRIMARY KEY (othercol); "
+            + "CREATE TABLE graph ( col1 INT64, col2 INT64 ) PRIMARY KEY (col1); "
+            + "ALTER TABLE graph ADD CONSTRAINT graph FOREIGN KEY (col2) REFERENCES othertable (othercol);";
+    DdlDiff.validateDdl(ddl, ImmutableMap.of(DdlDiff.IGNORE_PROTO_BUNDLES_OPT, false));
+  }
+
+  @Test
+  public void validateForeignKey_pseudoReservedLowercaseReferencedTable() throws DdlDiffException {
+    String ddl =
+        "CREATE TABLE graph ( col1 INT64 ) PRIMARY KEY (col1); "
+            + "CREATE TABLE test1 ( col1 INT64, col2 INT64, "
+            + "CONSTRAINT fk_graph FOREIGN KEY (col2) REFERENCES graph (col1) ) PRIMARY KEY (col1);";
+    DdlDiff.validateDdl(ddl, ImmutableMap.of(DdlDiff.IGNORE_PROTO_BUNDLES_OPT, false));
+  }
 }

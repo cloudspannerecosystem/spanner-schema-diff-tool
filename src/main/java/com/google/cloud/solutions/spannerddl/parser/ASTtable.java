@@ -31,7 +31,7 @@ public class ASTtable extends SimpleNode {
 
   @Override
   public String toString() {
-    return AstTreeUtils.tokensToString(this);
+    return AstTreeUtils.tokensToString(this, false);
   }
 
   @Override

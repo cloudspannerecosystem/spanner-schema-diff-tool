@@ -30,7 +30,7 @@ public class ASTcheck_constraint extends SimpleNode {
   public String getName() {
     // name is optional
     if (children[0] instanceof ASTconstraint_name) {
-      return AstTreeUtils.tokensToString((ASTconstraint_name) children[0]);
+      return AstTreeUtils.tokensToString((ASTconstraint_name) children[0], false);
     } else {
       return ASTcreate_table_statement.ANONYMOUS_NAME;
     }

@@ -617,4 +617,14 @@ create table test1 (
     col1 int64
 ) primary key (col1);
 
+== test 78 widen generated columns
+
+create table test1 (
+    col1 int64,
+    name string(100),
+    stored_gen string(100) as (lower(name)) stored,
+    virtual_gen string(100) as (upper(name)),
+    regular string(100)
+) primary key (col1);
+
 ==

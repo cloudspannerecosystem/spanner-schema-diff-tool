@@ -644,6 +644,7 @@ public class DdlDiff {
                   columnDiff.rightValue().getColumnName(),
                   columnDiff.rightValue().getColumnTypeString(),
                   (columnDiff.rightValue().isNotNull() ? "NOT NULL" : null),
+                  columnDiff.rightValue().getGenerationClause(),
                   columnDiff.rightValue().getColumnDefaultClause()));
     } else {
       notNullOrTypeChanged = false;

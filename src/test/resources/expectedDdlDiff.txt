@@ -397,5 +397,11 @@ ALTER TABLE test1 ADD COLUMN col3 UUID
 
 ALTER TABLE test1 ADD COLUMN col2 TOKENLIST AS ( TOKENIZE_NGRAMS ( domain, ngram_size_min => 2, ngram_size_max => 12 ) ) HIDDEN
 
+== test 78 widen generated columns
+
+ALTER TABLE test1 ALTER COLUMN stored_gen STRING(256) AS ( lower ( name ) ) STORED
+ALTER TABLE test1 ALTER COLUMN virtual_gen STRING(256) AS ( upper ( name ) )
+ALTER TABLE test1 ALTER COLUMN regular STRING(256)
+
 ==
 

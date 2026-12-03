@@ -620,4 +620,14 @@ create table test1 (
     col2 TOKENLIST AS (TOKENIZE_NGRAMS(domain, ngram_size_min => 2, ngram_size_max => 12)) HIDDEN,
 ) primary key (col1);
 
+== test 78 widen generated columns
+
+create table test1 (
+    col1 int64,
+    name string(100),
+    stored_gen string(256) as (lower(name)) stored,
+    virtual_gen string(256) as (upper(name)),
+    regular string(256)
+) primary key (col1);
+
 ==
